@@ -1193,7 +1193,9 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
   var el = document.getElementById('fact-text');
   var btn = document.getElementById('fact-next');
   if (!el || !btn) return;
-  var i = 0;
+  // 每次进入网站随机展示一条冷知识，之后点「挖一下」按顺序切换到下一条
+  var i = Math.floor(Math.random() * FACTS.length);
+  el.textContent = FACTS[i];
   btn.addEventListener('click', function(){
     i = (i + 1) % FACTS.length;
     el.textContent = FACTS[i];
