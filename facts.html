@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  冷知识大全页
+  ============================================================
+  作用：把主站底部冷知识条里的全部词条列出来，按隐藏标签筛选。
+  说明：每条词条的组别、子分类只写进 data-* 属性（页面上不显示标签文字），
+        筛选按钮按这些标签过滤；文案与 index.html 里的 FACTS 保持一致。
+  维护：新增 / 修改词条时，同步改本文件底部脚本里的 FACTS 数组即可。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f12">
+<meta name="color-scheme" content="dark">
+<title>冷知识大全 · 我们的官网</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0f12'/%3E%3Cpath d='M16 7 25 25H7z' fill='%23ff6d2d'/%3E%3Crect x='20' y='7' width='6' height='6' fill='%237fc63f'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg-dark:#0f172a;
+  --bg-card:rgba(255,255,255,.05);
+  --glass-border:1px solid rgba(255,255,255,.1);
+  --glass-shadow:0 8px 32px rgba(0,0,0,.3);
+  --paper:#f8fafc;
+  --dim:#cbd5e1;
+  --line:rgba(255,255,255,.1);
+  --delta:#ff8a3d;
+  --mc:#00e676;
+  --blue:#93c5fd;
+  --green:#86d562;
+  --mono:"Consolas","Cascadia Mono",ui-monospace,"PingFang SC",monospace;
+  --sans:"Segoe UI","Roboto","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+  --transition:all .3s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  background-color:var(--bg-dark);
+  color:var(--paper);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.6;
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(255,255,255,.08) 0%, transparent 22%),
+    radial-gradient(circle at 90% 80%, rgba(233,30,99,.08) 0%, transparent 22%);
+  background-attachment:fixed;
+}
+.grid-bg{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(120% 80% at 20% 0%, #000 0%, transparent 78%);
+  -webkit-mask-image:radial-gradient(120% 80% at 20% 0%, #000 0%, transparent 78%);
+}
+.wrap{max-width:1200px;margin:0 auto;padding:34px 22px calc(52px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- 页头 ---------- */
+.back-link{
+  display:inline-flex;align-items:center;gap:6px;margin-bottom:22px;
+  color:#94a3b8;text-decoration:none;font-size:.9rem;transition:var(--transition);
+}
+.back-link:hover{color:#fff}
+.hero{padding:6px 0 24px;border-bottom:1px solid var(--line)}
+.hero h1{
+  font-size:clamp(32px,8vw,52px);line-height:1.08;letter-spacing:-1px;font-weight:900;color:#fff;
+  text-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+.hero h1 .highlight{
+  background:linear-gradient(90deg,#00ff9c,#32cd32,#00fa9a,#98fb98,#00ff9c);
+  background-size:400% 400%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  display:inline-block;animation:rainbow-flow 5s ease infinite;
+}
+@keyframes rainbow-flow{
+  0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}
+}
+.hero p{margin-top:10px;color:var(--dim);font-size:.95rem}
+.hero .count{font-family:var(--mono);color:var(--mc)}
+
+/* ---------- 筛选栏：标签只用于过滤，不在词条卡片上显示 ---------- */
+.filters{margin:24px 0 26px;display:flex;flex-direction:column;gap:12px}
+.filter-row{display:flex;flex-wrap:wrap;gap:10px}
+.filter-btn{
+  appearance:none;border:1px solid rgba(255,255,255,.18);border-radius:12px;
+  background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:.88rem;font-weight:600;
+  padding:9px 16px;cursor:pointer;transition:var(--transition);
+}
+.filter-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.filter-btn.active{background:rgba(16,185,129,.22);border-color:var(--green);color:#b7f7c8}
+.filter-btn.chip{font-size:.8rem;color:var(--dim);padding:7px 13px;border-radius:10px}
+.filter-btn.chip.active{background:rgba(56,189,248,.18);border-color:var(--blue);color:var(--blue)}
+
+/* ---------- 词条列表 ---------- */
+.fact-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.fcard{
+  display:flex;gap:14px;padding:18px 20px;
+  background:var(--bg-card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:var(--glass-border);border-radius:16px;box-shadow:var(--glass-shadow);
+}
+.fcard.no-result{grid-column:1/-1;justify-content:center;color:var(--dim);background:transparent;box-shadow:none;border-style:dashed}
+.fcard-index{
+  flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  border-radius:9px;background:rgba(255,255,255,.06);color:var(--dim);
+  font-family:var(--mono);font-size:.8rem;font-weight:700;
+}
+.fcard-text{margin:0;color:rgba(255,255,255,.88);font-size:.92rem;line-height:1.65}
+
+footer{
+  margin-top:36px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);
+  color:#94a3b8;font-size:.85rem;display:flex;flex-direction:column;gap:5px;
+}
+footer a{color:#94a3b8;text-decoration:none;align-self:flex-start;border-bottom:1px solid rgba(255,255,255,.1);transition:var(--transition)}
+footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+
+@media (max-width:560px){
+  .fact-list{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="wrap">
+
+  <a class="back-link" href="./index.html">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    返回入口页
+  </a>
+
+  <header class="hero">
+    <h1>冷知识<span class="highlight">大全</span></h1>
+    <p>一共 <span class="count" id="fact-count">0</span> 条，点下面的按钮按标签筛选；标签只用于过滤，不会显示在每条词条上。</p>
+  </header>
+
+  <!-- 组别筛选：全部 / 三角洲 / MC -->
+  <nav class="filters" aria-label="冷知识筛选">
+    <div class="filter-row" id="group-row">
+      <button type="button" class="filter-btn active" data-group="all">全部</button>
+      <button type="button" class="filter-btn" data-group="delta">三角洲</button>
+      <button type="button" class="filter-btn" data-group="mc">MC</button>
+    </div>
+    <!-- 子分类筛选：干员科普 / 玩家梗 / 玩法技巧 / 玩法提示 / 闪烁标语 -->
+    <div class="filter-row" id="cat-row">
+      <button type="button" class="filter-btn chip active" data-cat="all">全部分类</button>
+      <button type="button" class="filter-btn chip" data-cat="干员科普">干员科普</button>
+      <button type="button" class="filter-btn chip" data-cat="玩家梗">玩家梗</button>
+      <button type="button" class="filter-btn chip" data-cat="玩法技巧">玩法技巧</button>
+      <button type="button" class="filter-btn chip" data-cat="玩法提示">玩法提示</button>
+      <button type="button" class="filter-btn chip" data-cat="闪烁标语">闪烁标语</button>
+    </div>
+  </nav>
+
+  <main class="fact-list" id="fact-list"></main>
+
+  <footer>
+    <span>维护：dfclub</span>
+    <a href="./log.html">更新日志 →</a>
+  </footer>
+</div>
+
+<script>
+// 冷知识大全：g=组别（三角洲 / MC），cat=子分类（隐藏标签，仅用于筛选），t=文案
+(function(){
+  var FACTS = [
+    // ---------- 三角洲行动 ----------
+    { g:'delta', cat:'干员科普', t:'蜂医（米拉）是支援干员：激素枪可以远程治疗队友并止痛，被动「专业救援」把人拉起来不扣血量上限，全面战场里 1.5 秒就能满血复活。' },
+    { g:'delta', cat:'干员科普', t:'蜂医的激素枪其实也有伤害：命中无甲目标头腹部约 60 点，但穿甲等级为 0，不要拿它当主武器对枪。' },
+    { g:'delta', cat:'干员科普', t:'银翼（兰登）是侦察干员：猎鹰仿生无人机每秒标记视野内的敌人，蜂鸟摄像头还能黏在敌人头盔上持续报点。' },
+    { g:'delta', cat:'干员科普', t:'比特是首位阿萨拉阵营干员，擅长操纵机械，自研了哨兵蜘蛛「T仔」。' },
+    { g:'delta', cat:'干员科普', t:'疾风（克莱尔）是高机动突击干员，靠辅助脊椎八方向快速翻滚，钻墙电刺能缴械掩体后的敌人。' },
+    { g:'delta', cat:'干员科普', t:'蝶（莉娜）的医疗无人机播撒纳米粉尘回血，救援无人机能自动救起周围倒地队友，还能拦截一次爆炸物。' },
+    { g:'delta', cat:'干员科普', t:'露娜是侦察干员，技能偏向信息标记；玩家整理里她是目前唯一所有技能都带伤害的干员。' },
+    { g:'delta', cat:'干员科普', t:'麦晓雯的飞刀可以击倒五级以下头盔的目标，扎中尸体也能给队友标记位置。' },
+    { g:'delta', cat:'玩法技巧', t:'威龙跳扔 C4 可以避免落地减速；每击杀一名小兵，喷气技能冷却减半，炸死四名小兵就能瞬间回满。' },
+    { g:'delta', cat:'干员科普', t:'乌鲁鲁是澳大利亚人，不是德国人。' },
+    { g:'delta', cat:'玩家梗', t:'玩家梗：威龙是龙，龙会飞很正常。' },
+    { g:'delta', cat:'玩家梗', t:'玩家梗：上帝不能带你撤离，但蜂医可以。' },
+    { g:'delta', cat:'玩法技巧', t:'玩法小技巧：被直升机激光锁定时趴下，锁定就会失效；打开背包界面换弹没有声音；烟雾核心区域能灭火，也能让露娜的标记失效。' },
+
+    // ---------- 我的世界 · 玩法提示 ----------
+    { g:'mc', cat:'玩法提示', t:'樱花树林中的粉红色花簇看起来像是落在地上的樱花花瓣，但实际上它们是一种生长在地面上的花朵。' },
+    { g:'mc', cat:'玩法提示', t:'末影人碰到水会受伤，下雨时也会一直乱跑，找地方躲起来。' },
+    { g:'mc', cat:'玩法提示', t:'爬行者（苦力怕）其实是当初把猪的模型不小心拉高之后，意外做出来的生物。' },
+    { g:'mc', cat:'玩法提示', t:'骷髅射出来的箭掉在地上后，可以捡起来再用。' },
+    { g:'mc', cat:'玩法提示', t:'蜜蜂腿上沾到花粉后，会给附近的农作物授粉，作物就往前长一个阶段。' },
+    { g:'mc', cat:'玩法提示', t:'铁傀儡平时不会主动攻击玩家，只有被玩家先攻击、或者玩家打村民之后才会动手。' },
+    { g:'mc', cat:'玩法提示', t:'画挂在墙上时，背后其实只是一块木板大小的平面，画面只是一张贴图。' },
+    { g:'mc', cat:'玩法提示', t:'用海草可以吸引并繁殖海龟；记得保护小海龟，别让敌对生物捕食。' },
+    { g:'mc', cat:'玩法提示', t:'小海龟长大后会掉落鳞甲，鳞甲可以合成海龟壳。' },
+    { g:'mc', cat:'玩法提示', t:'给海豚喂鳕鱼，它会带你找到沉船和水下遗迹。' },
+    { g:'mc', cat:'玩法提示', t:'用剪刀可以雕刻南瓜，也能收集蜘蛛网。' },
+    { g:'mc', cat:'玩法提示', t:'鞘翅在末地城的船舰里可以找到，穿上后能滑翔；修理鞘翅需要幻翼膜。' },
+    { g:'mc', cat:'玩法提示', t:'挖钻石、红石、黄金之前，必须用铁镐、钻石镐或下界合金镐，否则矿石不会掉落。' },
+    { g:'mc', cat:'玩法提示', t:'找不到煤做火把时，可以在熔炉里把原木烧成木炭。' },
+    { g:'mc', cat:'玩法提示', t:'潜行或者穿上冰霜行者靴，才能在岩浆块上安全行走。' },
+    { g:'mc', cat:'玩法提示', t:'指南针默认指向世界出生点；对着磁石使用后，就会指向磁石。' },
+    { g:'mc', cat:'玩法提示', t:'和村民交易可以得到食物、工具，甚至藏宝图。' },
+    { g:'mc', cat:'玩法提示', t:'副手也能拿地图，不用一直占主手。' },
+    { g:'mc', cat:'玩法提示', t:'头上套着雕刻过的南瓜，就不会被末影人盯上。' },
+    { g:'mc', cat:'玩法提示', t:'床可以设置重生点，晚上睡觉能快进到白天；多人联机需要所有人一起睡。' },
+    { g:'mc', cat:'玩法提示', t:'喂骨头可以驯服狼，让它坐下或跟随；攻击一只狼，附近的狼都会转而攻击你。' },
+    { g:'mc', cat:'玩法提示', t:'给动物喂食能防止它消失，最好再围个栅栏把它圈起来。' },
+    { g:'mc', cat:'玩法提示', t:'先用锄头开垦土地才能种植；骨粉可以当作肥料催熟作物。' },
+    { g:'mc', cat:'玩法提示', t:'怪物在暗处生成，记得插火把照亮周围；大多数怪物只在晚上出来。' },
+    { g:'mc', cat:'玩法提示', t:'一直垂直往下挖、或者一直往上挖，都不是什么好主意。' },
+    { g:'mc', cat:'玩法提示', t:'水碰到岩浆源块会生成黑曜石，而黑曜石只能用钻石镐开采。' },
+    { g:'mc', cat:'玩法提示', t:'一桶岩浆放进熔炉，可以烧炼 100 个方块。' },
+    { g:'mc', cat:'玩法提示', t:'音符盒的乐器取决于它下方的方块；音符盒上放生物头颅，会发出对应生物的声音。' },
+    { g:'mc', cat:'玩法提示', t:'僵尸和骷髅待在水里、或者戴着头盔时，也能在日光下存活。' },
+    { g:'mc', cat:'玩法提示', t:'鸡每 5 到 10 分钟下一个蛋。' },
+    { g:'mc', cat:'玩法提示', t:'狼和铁傀儡不会攻击苦力怕，但雪傀儡会。' },
+    { g:'mc', cat:'玩法提示', t:'空桶可以装水、岩浆或者牛奶。' },
+    { g:'mc', cat:'玩法提示', t:'有些沙子可能很可疑，用刷子刷一刷，能从里面刷出好东西。' },
+    { g:'mc', cat:'玩法提示', t:'一头骆驼可以坐两个玩家。' },
+    { g:'mc', cat:'玩法提示', t:'创造模式里连按两下跳跃就能飞起来。' },
+    { g:'mc', cat:'玩法提示', t:'红石可以用来搭建电路和简单机械。' },
+
+    // ---------- 我的世界 · 闪烁标语 ----------
+    { g:'mc', cat:'闪烁标语', t:'千万别垂直往下挖！' },
+    { g:'mc', cat:'闪烁标语', t:'也去下界看看吧！' },
+    { g:'mc', cat:'闪烁标语', t:'配乐出自 C418！' },
+    { g:'mc', cat:'闪烁标语', t:'先撸一块木头！' },
+    { g:'mc', cat:'闪烁标语', t:'骑上猪背！' },
+    { g:'mc', cat:'闪烁标语', t:'也可以试试泰拉瑞亚！' },
+    { g:'mc', cat:'闪烁标语', t:'别给鹦鹉喂巧克力！' },
+    { g:'mc', cat:'闪烁标语', t:'别给鹦鹉喂牛油果！' },
+    { g:'mc', cat:'闪烁标语', t:'记得常起身休息一下！' },
+    { g:'mc', cat:'闪烁标语', t:'这条标语永远不会出现在标语屏上，奇怪吧？' },
+    { g:'mc', cat:'闪烁标语', t:'别直视那些 bug！' },
+    { g:'mc', cat:'闪烁标语', t:'已修复 90% 的漏洞！' },
+    { g:'mc', cat:'闪烁标语', t:'Technoblade 永不陨落！' },
+    { g:'mc', cat:'闪烁标语', t:'你很棒！' },
+    { g:'mc', cat:'闪烁标语', t:'嗡嗡蜜蜂！' },
+    { g:'mc', cat:'闪烁标语', t:'一只骷髅跳出来了！' },
+    { g:'mc', cat:'闪烁标语', t:'会爆炸的苦力怕！' },
+    { g:'mc', cat:'闪烁标语', t:'你好中国！' }
+  ];
+
+  var list = document.getElementById('fact-list');
+  var countEl = document.getElementById('fact-count');
+  var groupBtns = document.querySelectorAll('#group-row .filter-btn');
+  var catBtns = document.querySelectorAll('#cat-row .filter-btn');
+  var curGroup = 'all';
+  var curCat = 'all';
+
+  function render(){
+    list.innerHTML = '';
+    var shown = 0;
+    FACTS.forEach(function(f, idx){
+      if (curGroup !== 'all' && f.g !== curGroup) return;
+      if (curCat !== 'all' && f.cat !== curCat) return;
+      shown++;
+      var card = document.createElement('article');
+      // 标签写进 data-* 属性，页面上不渲染标签文字
+      card.className = 'fcard';
+      card.setAttribute('data-group', f.g);
+      card.setAttribute('data-cat', f.cat);
+      var num = document.createElement('span');
+      num.className = 'fcard-index';
+      num.textContent = String(idx + 1).padStart(2, '0');
+      var text = document.createElement('p');
+      text.className = 'fcard-text';
+      text.textContent = f.t;
+      card.appendChild(num);
+      card.appendChild(text);
+      list.appendChild(card);
+    });
+    countEl.textContent = FACTS.length;
+    if (shown === 0){
+      var empty = document.createElement('article');
+      empty.className = 'fcard no-result';
+      empty.textContent = '这个标签下暂时没有冷知识。';
+      list.appendChild(empty);
+    }
+  }
+
+  groupBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      groupBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      curGroup = btn.getAttribute('data-group');
+      // 切换组别后，子分类回到「全部分类」
+      catBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-cat') === 'all'); });
+      curCat = 'all';
+      render();
+    });
+  });
+  catBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      catBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      curCat = btn.getAttribute('data-cat');
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
