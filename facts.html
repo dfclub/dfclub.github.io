@@ -109,6 +109,17 @@ body{
 }
 .fcard-text{margin:0;color:rgba(255,255,255,.88);font-size:.92rem;line-height:1.65}
 
+/* ---------- 分页：样式对齐三角洲站画廊页，每页 20 条 ---------- */
+.fact-pager{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5rem;margin:24px 0 8px}
+.fact-pager .pager-arrow{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#cbd5e1;font-size:1.2rem;line-height:1;cursor:pointer;transition:var(--transition)}
+.fact-pager .pager-arrow:hover:not(:disabled){border-color:var(--mc);color:var(--mc);background:rgba(0,230,118,.12)}
+.fact-pager .pager-arrow:disabled{opacity:.3;cursor:default}
+.fact-pager .pager-pages{display:flex;align-items:center;gap:.4rem}
+.fact-pager .pager-num{min-width:42px;height:42px;padding:0 .6rem;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.06);color:rgba(255,255,255,.82);font-size:.95rem;cursor:pointer;transition:var(--transition)}
+.fact-pager .pager-num:hover{border-color:rgba(56,189,248,.6);color:var(--blue)}
+.fact-pager .pager-num.active{background:linear-gradient(135deg,#10b981,#00e676);border-color:transparent;color:#0f172a;font-weight:700}
+.fact-pager .pager-ellipsis{color:rgba(255,255,255,.5);padding:0 .15rem}
+
 footer{
   margin-top:36px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);
   color:#94a3b8;font-size:.85rem;display:flex;flex-direction:column;gap:5px;
@@ -154,6 +165,13 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
   </nav>
 
   <main class="fact-list" id="fact-list"></main>
+
+  <!-- 分页：每页 20 条，样式与交互对齐三角洲站画廊页 -->
+  <nav class="fact-pager" id="fact-pager" aria-label="冷知识分页">
+    <button type="button" class="pager-arrow prev" aria-label="上一页">&lsaquo;</button>
+    <div class="pager-pages"></div>
+    <button type="button" class="pager-arrow next" aria-label="下一页">&rsaquo;</button>
+  </nav>
 
   <footer>
     <span>维护：dfclub</span>
@@ -677,40 +695,118 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
 
   var list = document.getElementById('fact-list');
   var countEl = document.getElementById('fact-count');
+  var pager = document.getElementById('fact-pager');
+  var pagesBox = pager.querySelector('.pager-pages');
+  var prevBtn = pager.querySelector('.pager-arrow.prev');
+  var nextBtn = pager.querySelector('.pager-arrow.next');
   var groupBtns = document.querySelectorAll('#group-row .filter-btn');
   var catBtns = document.querySelectorAll('#cat-row .filter-btn');
   var curGroup = 'all';
   var curCat = 'all';
 
-  function render(){
-    list.innerHTML = '';
-    var shown = 0;
-    FACTS.forEach(function(f, idx){
-      if (curGroup !== 'all' && f.g !== curGroup) return;
-      if (curCat !== 'all' && f.cat !== curCat) return;
-      shown++;
-      var card = document.createElement('article');
-      // 标签写进 data-* 属性，页面上不渲染标签文字
-      card.className = 'fcard';
-      card.setAttribute('data-group', f.g);
-      card.setAttribute('data-cat', f.cat);
-      var num = document.createElement('span');
-      num.className = 'fcard-index';
-      num.textContent = String(idx + 1).padStart(2, '0');
-      var text = document.createElement('p');
-      text.className = 'fcard-text';
-      text.textContent = f.t;
-      card.appendChild(num);
-      card.appendChild(text);
-      list.appendChild(card);
+  // 每页 20 条；筛选后回到第 1 页并重算页数
+  var PAGE_SIZE = 20;
+  var filtered = [];
+  var currentPage = 1;
+  var totalPages = 1;
+
+  function buildCard(f, idx){
+    var card = document.createElement('article');
+    card.className = 'fcard';
+    card.setAttribute('data-group', f.g);
+    card.setAttribute('data-cat', f.cat);
+    var num = document.createElement('span');
+    num.className = 'fcard-index';
+    num.textContent = String(idx + 1).padStart(2, '0');
+    var text = document.createElement('p');
+    text.className = 'fcard-text';
+    text.textContent = f.t;
+    card.appendChild(num);
+    card.appendChild(text);
+    return card;
+  }
+
+  function pageNumbers(){
+    var out = [];
+    if (totalPages <= 7){
+      for (var i = 1; i <= totalPages; i++) out.push(i);
+      return out;
+    }
+    out.push(1);
+    var s = Math.max(2, currentPage - 2);
+    var e = Math.min(totalPages - 1, currentPage + 2);
+    if (s > 2) out.push('…');
+    for (var j = s; j <= e; j++) out.push(j);
+    if (e < totalPages - 1) out.push('…');
+    out.push(totalPages);
+    return out;
+  }
+
+  function renderPager(){
+    if (!pagesBox) return;
+    pagesBox.innerHTML = '';
+    if (!filtered.length) return;
+    pageNumbers().forEach(function(p){
+      if (p === '…'){
+        var dot = document.createElement('span');
+        dot.className = 'pager-ellipsis';
+        dot.textContent = '…';
+        pagesBox.appendChild(dot);
+        return;
+      }
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pager-num' + (p === currentPage ? ' active' : '');
+      b.textContent = String(p);
+      b.setAttribute('aria-label', '第 ' + p + ' 页');
+      b.addEventListener('click', function(){ goTo(p); });
+      pagesBox.appendChild(b);
     });
-    countEl.textContent = FACTS.length;
-    if (shown === 0){
+    pager.setAttribute('aria-label', '冷知识分页，共 ' + totalPages + ' 页');
+  }
+
+  function renderPage(){
+    list.innerHTML = '';
+    var start = (currentPage - 1) * PAGE_SIZE;
+    var slice = filtered.slice(start, start + PAGE_SIZE);
+    slice.forEach(function(item){
+      list.appendChild(buildCard(item.f, item.idx));
+    });
+    countEl.textContent = filtered.length;
+    if (filtered.length === 0){
       var empty = document.createElement('article');
       empty.className = 'fcard no-result';
       empty.textContent = '这个标签下暂时没有冷知识。';
       list.appendChild(empty);
     }
+    renderPager();
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+    pager.style.display = filtered.length ? '' : 'none';
+  }
+
+  function applyFilter(){
+    filtered = [];
+    FACTS.forEach(function(f, idx){
+      if (curGroup !== 'all' && f.g !== curGroup) return;
+      if (curCat !== 'all' && f.cat !== curCat) return;
+      filtered.push({ f: f, idx: idx });
+    });
+    totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    currentPage = 1;
+    renderPage();
+  }
+
+  function scrollToList(){
+    var top = list.getBoundingClientRect().top + window.pageYOffset - 80;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }
+
+  function goTo(p){
+    if (p < 1 || p > totalPages || p === currentPage) return;
+    currentPage = p;
+    renderPage();
+    scrollToList();
   }
 
   groupBtns.forEach(function(btn){
@@ -721,7 +817,7 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
       // 切换组别后，子分类回到「全部分类」
       catBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-cat') === 'all'); });
       curCat = 'all';
-      render();
+      applyFilter();
     });
   });
   catBtns.forEach(function(btn){
@@ -729,11 +825,14 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
       catBtns.forEach(function(b){ b.classList.remove('active'); });
       btn.classList.add('active');
       curCat = btn.getAttribute('data-cat');
-      render();
+      applyFilter();
     });
   });
 
-  render();
+  prevBtn && prevBtn.addEventListener('click', function(){ goTo(currentPage - 1); });
+  nextBtn && nextBtn.addEventListener('click', function(){ goTo(currentPage + 1); });
+
+  applyFilter();
 })();
 </script>
 </body>
