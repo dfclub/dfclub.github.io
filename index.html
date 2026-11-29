@@ -1270,11 +1270,17 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
     group.textContent = f.g;
     group.className = 'fact-group fact-group--' + (f.g === '三角洲' ? 'delta' : 'mc');
   }
-  // 每次进入网站随机展示一条冷知识，之后点「挖一下」按顺序切换到下一条
-  var i = Math.floor(Math.random() * FACTS.length);
+  // 每次进入网站、以及点「挖一下」，都随机换一条（尽量不重复当前这条）
+  function randomIndex(exclude){
+    if (FACTS.length < 2) return 0;
+    var n;
+    do { n = Math.floor(Math.random() * FACTS.length); } while (n === exclude);
+    return n;
+  }
+  var i = randomIndex(-1);
   show(i);
   btn.addEventListener('click', function(){
-    i = (i + 1) % FACTS.length;
+    i = randomIndex(i);
     show(i);
   });
 })();
