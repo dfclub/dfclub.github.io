@@ -360,6 +360,15 @@ body{
 .fb-rules-list strong{color:#fff;font-weight:600}
 .fb-note{margin-top:22px;padding:14px;background:rgba(239,68,68,.1);border-left:3px solid var(--bad);border-radius:4px}
 .fb-note p{margin:0;color:#fca5a5;font-size:.85rem;line-height:1.6}
+
+/* ---------- 冷知识条：复刻我的世界加载界面底部那一行 ---------- */
+.fact{margin-top:34px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;background:rgba(255,255,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:16px}
+.fact-tag{flex:none;color:#86d562;font-weight:700;font-family:var(--mono);letter-spacing:.5px}
+.fact-text{flex:1;min-width:200px;margin:0;color:rgba(255,255,255,.85);font-size:.92rem;line-height:1.6}
+.fact-go{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.06);color:#fff;text-decoration:none;font-size:.85rem;font-weight:600;transition:var(--transition)}
+.fact-go:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.fact-go svg{width:14px;height:14px}
+@media (max-width:560px){.fact-text{min-width:100%}.fact-go{width:100%;justify-content:center}}
 .fb-form{display:flex;flex-direction:column;gap:18px}
 .fb-group{display:flex;flex-direction:column;gap:8px}
 .fb-group label{color:#a0aec0;font-size:.9rem;font-weight:500;margin-left:4px}
@@ -891,10 +900,19 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
     </div>
   </section>
 
+  <!-- 冷知识条：样式复刻我的世界加载界面底部；「挖一下」链到 MC 官网 -->
+  <section class="fact" aria-label="冷知识">
+    <span class="fact-tag">[冷知识]</span>
+    <p class="fact-text">樱花树林中的粉红色花簇看起来像是落在地上的樱花花瓣，但实际上它们是一种生长在地面上的花朵。</p>
+    <a class="fact-go" href="https://dfclub.github.io/mc/" target="_blank" rel="noopener">挖一下
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+    </a>
+  </section>
+
   <!-- 页脚：改了页面记得把日期一起改掉；右侧链到更新日志页 -->
   <footer>
     <span>维护：dfclub</span>
-    <span>页面更新：2026-11-22</span>
+    <span>页面更新：2026-11-29</span>
     <a href="./log.html">更新日志 →</a>
   </footer>
 </div>
