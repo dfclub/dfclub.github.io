@@ -365,7 +365,7 @@ body{
 .fact{margin-top:34px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;background:rgba(255,255,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:16px}
 .fact-tag{flex:none;color:#86d562;font-weight:700;font-family:var(--mono);letter-spacing:.5px}
 .fact-text{flex:1;min-width:200px;margin:0;color:rgba(255,255,255,.85);font-size:.92rem;line-height:1.6}
-.fact-go{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.06);color:#fff;text-decoration:none;font-size:.85rem;font-weight:600;transition:var(--transition)}
+.fact-go{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.06);color:#fff;text-decoration:none;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:var(--transition)}
 .fact-go:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
 .fact-go svg{width:14px;height:14px}
 @media (max-width:560px){.fact-text{min-width:100%}.fact-go{width:100%;justify-content:center}}
@@ -900,13 +900,13 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
     </div>
   </section>
 
-  <!-- 冷知识条：样式复刻我的世界加载界面底部；「挖一下」链到 MC 官网 -->
+  <!-- 冷知识条：样式复刻我的世界加载界面底部；「挖一下」切换到下一条，不跳站 -->
   <section class="fact" aria-label="冷知识">
     <span class="fact-tag">[冷知识]</span>
-    <p class="fact-text">樱花树林中的粉红色花簇看起来像是落在地上的樱花花瓣，但实际上它们是一种生长在地面上的花朵。</p>
-    <a class="fact-go" href="https://dfclub.github.io/mc/" target="_blank" rel="noopener">挖一下
+    <p class="fact-text" id="fact-text">樱花树林中的粉红色花簇看起来像是落在地上的樱花花瓣，但实际上它们是一种生长在地面上的花朵。</p>
+    <button class="fact-go" id="fact-next" type="button">挖一下
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
-    </a>
+    </button>
   </section>
 
   <!-- 页脚：改了页面记得把日期一起改掉；右侧链到更新日志页 -->
@@ -1178,5 +1178,26 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
   }
 })();
 </script>
+<script>
+// 冷知识轮播：点「挖一下」切到下一条，不跳转任何网站
+(function(){
+  var FACTS = [
+    '樱花树林中的粉红色花簇看起来像是落在地上的樱花花瓣，但实际上它们是一种生长在地面上的花朵。',
+    '末影人碰到水会受伤，下雨时也会一直乱跑，找地方躲起来。',
+    '爬行者（苦力怕）其实是当初把猪的模型不小心拉高之后，意外做出来的生物。',
+    '骷髅射出来的箭掉在地上后，可以捡起来再用。',
+    '蜜蜂腿上沾到花粉后，会给附近的农作物授粉，作物就往前长一个阶段。',
+    '铁傀儡平时不会主动攻击玩家，只有被玩家先攻击、或者玩家打村民之后才会动手。',
+    '画挂在墙上时，背后其实只是一块木板大小的平面，画面只是一张贴图。'
+  ];
+  var el = document.getElementById('fact-text');
+  var btn = document.getElementById('fact-next');
+  if (!el || !btn) return;
+  var i = 0;
+  btn.addEventListener('click', function(){
+    i = (i + 1) % FACTS.length;
+    el.textContent = FACTS[i];
+  });
+})();
 </body>
 </html>
