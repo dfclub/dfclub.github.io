@@ -364,6 +364,9 @@ body{
 /* ---------- 冷知识条：复刻我的世界加载界面底部那一行 ---------- */
 .fact{margin-top:34px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;background:rgba(255,255,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:16px}
 .fact-tag{flex:none;color:#86d562;font-weight:700;font-family:var(--mono);letter-spacing:.5px}
+.fact-group{flex:none;padding:3px 10px;border-radius:8px;font-size:.78rem;font-weight:700;letter-spacing:.5px}
+.fact-group--delta{background:rgba(96,165,250,.15);color:#93c5fd}
+.fact-group--mc{background:rgba(134,213,98,.15);color:#86d562}
 .fact-text{flex:1;min-width:200px;margin:0;color:rgba(255,255,255,.85);font-size:.92rem;line-height:1.6}
 .fact-go{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.06);color:#fff;text-decoration:none;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:var(--transition)}
 .fact-go:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
@@ -903,6 +906,7 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
   <!-- 冷知识条：样式复刻我的世界加载界面底部；「挖一下」切换到下一条，不跳站 -->
   <section class="fact" aria-label="冷知识">
     <span class="fact-tag">[冷知识]</span>
+    <span class="fact-group fact-group--mc" id="fact-group">MC</span>
     <p class="fact-text" id="fact-text">樱花树林中的粉红色花簇看起来像是落在地上的樱花花瓣，但实际上它们是一种生长在地面上的花朵。</p>
     <button class="fact-go" id="fact-next" type="button">挖一下
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
@@ -1180,26 +1184,98 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
 </script>
 <script>
 // 冷知识轮播：点「挖一下」切到下一条，不跳转任何网站
+// 分组：三角洲在前，MC 在后；g = 组别，t = 文案
 (function(){
   var FACTS = [
-    '威龙是龙，龙会飞很正常。',
-    '樱花树林中的粉红色花簇看起来像是落在地上的樱花花瓣，但实际上它们是一种生长在地面上的花朵。',
-    '末影人碰到水会受伤，下雨时也会一直乱跑，找地方躲起来。',
-    '爬行者（苦力怕）其实是当初把猪的模型不小心拉高之后，意外做出来的生物。',
-    '骷髅射出来的箭掉在地上后，可以捡起来再用。',
-    '蜜蜂腿上沾到花粉后，会给附近的农作物授粉，作物就往前长一个阶段。',
-    '铁傀儡平时不会主动攻击玩家，只有被玩家先攻击、或者玩家打村民之后才会动手。',
-    '画挂在墙上时，背后其实只是一块木板大小的平面，画面只是一张贴图。'
+    // ---------- 三角洲行动 ----------
+    { g:'三角洲', t:'蜂医（米拉）是支援干员：激素枪可以远程治疗队友并止痛，被动「专业救援」把人拉起来不扣血量上限，全面战场里 1.5 秒就能满血复活。' },
+    { g:'三角洲', t:'蜂医的激素枪其实也有伤害：命中无甲目标头腹部约 60 点，但穿甲等级为 0，不要拿它当主武器对枪。' },
+    { g:'三角洲', t:'银翼（兰登）是侦察干员：猎鹰仿生无人机每秒标记视野内的敌人，蜂鸟摄像头还能黏在敌人头盔上持续报点。' },
+    { g:'三角洲', t:'比特是首位阿萨拉阵营干员，擅长操纵机械，自研了哨兵蜘蛛「T仔」。' },
+    { g:'三角洲', t:'疾风（克莱尔）是高机动突击干员，靠辅助脊椎八方向快速翻滚，钻墙电刺能缴械掩体后的敌人。' },
+    { g:'三角洲', t:'蝶（莉娜）的医疗无人机播撒纳米粉尘回血，救援无人机能自动救起周围倒地队友，还能拦截一次爆炸物。' },
+    { g:'三角洲', t:'露娜是侦察干员，技能偏向信息标记；玩家整理里她是目前唯一所有技能都带伤害的干员。' },
+    { g:'三角洲', t:'麦晓雯的飞刀可以击倒五级以下头盔的目标，扎中尸体也能给队友标记位置。' },
+    { g:'三角洲', t:'威龙跳扔 C4 可以避免落地减速；每击杀一名小兵，喷气技能冷却减半，炸死四名小兵就能瞬间回满。' },
+    { g:'三角洲', t:'乌鲁鲁是澳大利亚人，不是德国人。' },
+    { g:'三角洲', t:'玩家梗：威龙是龙，龙会飞很正常。' },
+    { g:'三角洲', t:'玩家梗：上帝不能带你撤离，但蜂医可以。' },
+    { g:'三角洲', t:'玩法小技巧：被直升机激光锁定时趴下，锁定就会失效；打开背包界面换弹没有声音；烟雾核心区域能灭火，也能让露娜的标记失效。' },
+
+    // ---------- 我的世界 · 玩法提示 ----------
+    { g:'MC', t:'樱花树林中的粉红色花簇看起来像是落在地上的樱花花瓣，但实际上它们是一种生长在地面上的花朵。' },
+    { g:'MC', t:'末影人碰到水会受伤，下雨时也会一直乱跑，找地方躲起来。' },
+    { g:'MC', t:'爬行者（苦力怕）其实是当初把猪的模型不小心拉高之后，意外做出来的生物。' },
+    { g:'MC', t:'骷髅射出来的箭掉在地上后，可以捡起来再用。' },
+    { g:'MC', t:'蜜蜂腿上沾到花粉后，会给附近的农作物授粉，作物就往前长一个阶段。' },
+    { g:'MC', t:'铁傀儡平时不会主动攻击玩家，只有被玩家先攻击、或者玩家打村民之后才会动手。' },
+    { g:'MC', t:'画挂在墙上时，背后其实只是一块木板大小的平面，画面只是一张贴图。' },
+    { g:'MC', t:'用海草可以吸引并繁殖海龟；记得保护小海龟，别让敌对生物捕食。' },
+    { g:'MC', t:'小海龟长大后会掉落鳞甲，鳞甲可以合成海龟壳。' },
+    { g:'MC', t:'给海豚喂鳕鱼，它会带你找到沉船和水下遗迹。' },
+    { g:'MC', t:'用剪刀可以雕刻南瓜，也能收集蜘蛛网。' },
+    { g:'MC', t:'鞘翅在末地城的船舰里可以找到，穿上后能滑翔；修理鞘翅需要幻翼膜。' },
+    { g:'MC', t:'挖钻石、红石、黄金之前，必须用铁镐、钻石镐或下界合金镐，否则矿石不会掉落。' },
+    { g:'MC', t:'找不到煤做火把时，可以在熔炉里把原木烧成木炭。' },
+    { g:'MC', t:'潜行或者穿上冰霜行者靴，才能在岩浆块上安全行走。' },
+    { g:'MC', t:'指南针默认指向世界出生点；对着磁石使用后，就会指向磁石。' },
+    { g:'MC', t:'和村民交易可以得到食物、工具，甚至藏宝图。' },
+    { g:'MC', t:'副手也能拿地图，不用一直占主手。' },
+    { g:'MC', t:'头上套着雕刻过的南瓜，就不会被末影人盯上。' },
+    { g:'MC', t:'床可以设置重生点，晚上睡觉能快进到白天；多人联机需要所有人一起睡。' },
+    { g:'MC', t:'喂骨头可以驯服狼，让它坐下或跟随；攻击一只狼，附近的狼都会转而攻击你。' },
+    { g:'MC', t:'给动物喂食能防止它消失，最好再围个栅栏把它圈起来。' },
+    { g:'MC', t:'先用锄头开垦土地才能种植；骨粉可以当作肥料催熟作物。' },
+    { g:'MC', t:'怪物在暗处生成，记得插火把照亮周围；大多数怪物只在晚上出来。' },
+    { g:'MC', t:'一直垂直往下挖、或者一直往上挖，都不是什么好主意。' },
+    { g:'MC', t:'水碰到岩浆源块会生成黑曜石，而黑曜石只能用钻石镐开采。' },
+    { g:'MC', t:'一桶岩浆放进熔炉，可以烧炼 100 个方块。' },
+    { g:'MC', t:'音符盒的乐器取决于它下方的方块；音符盒上放生物头颅，会发出对应生物的声音。' },
+    { g:'MC', t:'僵尸和骷髅待在水里、或者戴着头盔时，也能在日光下存活。' },
+    { g:'MC', t:'鸡每 5 到 10 分钟下一个蛋。' },
+    { g:'MC', t:'狼和铁傀儡不会攻击苦力怕，但雪傀儡会。' },
+    { g:'MC', t:'空桶可以装水、岩浆或者牛奶。' },
+    { g:'MC', t:'有些沙子可能很可疑，用刷子刷一刷，能从里面刷出好东西。' },
+    { g:'MC', t:'一头骆驼可以坐两个玩家。' },
+    { g:'MC', t:'创造模式里连按两下跳跃就能飞起来。' },
+    { g:'MC', t:'红石可以用来搭建电路和简单机械。' },
+
+    // ---------- 我的世界 · 闪烁标语 ----------
+    { g:'MC', t:'千万别垂直往下挖！' },
+    { g:'MC', t:'也去下界看看吧！' },
+    { g:'MC', t:'配乐出自 C418！' },
+    { g:'MC', t:'先撸一块木头！' },
+    { g:'MC', t:'骑上猪背！' },
+    { g:'MC', t:'也可以试试泰拉瑞亚！' },
+    { g:'MC', t:'别给鹦鹉喂巧克力！' },
+    { g:'MC', t:'别给鹦鹉喂牛油果！' },
+    { g:'MC', t:'记得常起身休息一下！' },
+    { g:'MC', t:'这条标语永远不会出现在标语屏上，奇怪吧？' },
+    { g:'MC', t:'别直视那些 bug！' },
+    { g:'MC', t:'已修复 90% 的漏洞！' },
+    { g:'MC', t:'Technoblade 永不陨落！' },
+    { g:'MC', t:'你很棒！' },
+    { g:'MC', t:'嗡嗡蜜蜂！' },
+    { g:'MC', t:'一只骷髅跳出来了！' },
+    { g:'MC', t:'会爆炸的苦力怕！' },
+    { g:'MC', t:'你好中国！' }
   ];
   var el = document.getElementById('fact-text');
+  var group = document.getElementById('fact-group');
   var btn = document.getElementById('fact-next');
-  if (!el || !btn) return;
+  if (!el || !group || !btn) return;
+  function show(i){
+    var f = FACTS[i];
+    el.textContent = f.t;
+    group.textContent = f.g;
+    group.className = 'fact-group fact-group--' + (f.g === '三角洲' ? 'delta' : 'mc');
+  }
   // 每次进入网站随机展示一条冷知识，之后点「挖一下」按顺序切换到下一条
   var i = Math.floor(Math.random() * FACTS.length);
-  el.textContent = FACTS[i];
+  show(i);
   btn.addEventListener('click', function(){
     i = (i + 1) % FACTS.length;
-    el.textContent = FACTS[i];
+    show(i);
   });
 })();
 </script>
