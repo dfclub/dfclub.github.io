@@ -93,6 +93,7 @@ body{
 .filter-btn.active{background:rgba(16,185,129,.22);border-color:var(--green);color:#b7f7c8}
 .filter-btn.chip{font-size:.8rem;color:var(--dim);padding:7px 13px;border-radius:10px}
 .filter-btn.chip.active{background:rgba(56,189,248,.18);border-color:var(--blue);color:var(--blue)}
+.filter-btn[hidden]{display:none}
 
 /* ---------- 词条列表 ---------- */
 .fact-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
@@ -809,14 +810,29 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
     scrollToList();
   }
 
+  // 子分类随组别联动：先选三角洲 / MC，才显示对应的子选项
+  var CAT_BY_GROUP = {
+    delta: ['干员科普','玩家梗','玩法技巧'],
+    mc: ['玩法提示','闪烁标语'],
+    all: []
+  };
+  function syncCatRow(){
+    var allowed = CAT_BY_GROUP[curGroup] || [];
+    catBtns.forEach(function(b){
+      var c = b.getAttribute('data-cat');
+      b.hidden = (c !== 'all' && allowed.indexOf(c) === -1);
+    });
+  }
+
   groupBtns.forEach(function(btn){
     btn.addEventListener('click', function(){
       groupBtns.forEach(function(b){ b.classList.remove('active'); });
       btn.classList.add('active');
       curGroup = btn.getAttribute('data-group');
-      // 切换组别后，子分类回到「全部分类」
+      // 切换组别后，子分类回到「全部分类」，并只显示该组别对应的子选项
       catBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-cat') === 'all'); });
       curCat = 'all';
+      syncCatRow();
       applyFilter();
     });
   });
@@ -832,6 +848,7 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
   prevBtn && prevBtn.addEventListener('click', function(){ goTo(currentPage - 1); });
   nextBtn && nextBtn.addEventListener('click', function(){ goTo(currentPage + 1); });
 
+  syncCatRow();
   applyFilter();
 })();
 </script>
