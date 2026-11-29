@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  404 页面
+  ============================================================
+  作用：访问不存在的地址时，GitHub Pages 自动返回本页；
+        风格与全站一致（深蓝底 + 玻璃卡片 + 绿色按钮）。
+  维护：按钮链接按站点实际页面调整即可。
+  ============================================================
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f12">
+<meta name="color-scheme" content="dark">
+<title>页面走丢了 · 我们的官网</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0f12'/%3E%3Cpath d='M16 7 25 25H7z' fill='%23ff6d2d'/%3E%3Crect x='20' y='7' width='6' height='6' fill='%237fc63f'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg-dark:#0f172a;
+  --bg-card:rgba(255,255,255,.05);
+  --glass-border:1px solid rgba(255,255,255,.1);
+  --glass-shadow:0 8px 32px rgba(0,0,0,.3);
+  --paper:#f8fafc;
+  --dim:#cbd5e1;
+  --line:rgba(255,255,255,.1);
+  --mc:#00e676;
+  --blue:#93c5fd;
+  --green:#10b981;
+  --sans:"Segoe UI","Roboto","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"Consolas","Cascadia Mono",ui-monospace,"PingFang SC",monospace;
+  --transition:all .3s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  background-color:var(--bg-dark);
+  color:var(--paper);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.6;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:34px 22px calc(52px + env(safe-area-inset-bottom,0px));
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(255,255,255,.08) 0%, transparent 22%),
+    radial-gradient(circle at 90% 80%, rgba(233,30,99,.08) 0%, transparent 22%);
+  background-attachment:fixed;
+}
+.grid-bg{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(120% 80% at 20% 0%, #000 0%, transparent 78%);
+  -webkit-mask-image:radial-gradient(120% 80% at 20% 0%, #000 0%, transparent 78%);
+}
+.card{
+  width:100%;max-width:480px;
+  background:var(--bg-card);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:var(--glass-border);
+  border-radius:20px;
+  box-shadow:var(--glass-shadow);
+  padding:40px 28px;
+  text-align:center;
+}
+.code{
+  font-family:var(--mono);
+  font-size:clamp(56px,16vw,84px);
+  font-weight:900;
+  line-height:1;
+  background:linear-gradient(90deg,#00ff9c,#32cd32,#00fa9a,#98fb98,#00ff9c);
+  background-size:400% 400%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:rainbow-flow 5s ease infinite;
+}
+@keyframes rainbow-flow{
+  0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}
+}
+.title{margin-top:14px;font-size:1.35rem;font-weight:700;color:#fff}
+.desc{margin-top:8px;color:var(--dim);font-size:.95rem}
+.actions{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 20px;border-radius:12px;font:inherit;font-size:.9rem;font-weight:600;
+  text-decoration:none;cursor:pointer;transition:var(--transition);
+}
+.btn-primary{
+  background:linear-gradient(135deg,#10b981,#00e676);
+  color:#0f172a;border:1px solid transparent;
+}
+.btn-primary:hover{box-shadow:0 8px 24px rgba(0,212,255,.28)}
+.btn-secondary{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.18);
+  color:var(--blue);
+}
+.btn-secondary:hover{border-color:rgba(56,189,248,.6);background:rgba(255,255,255,.1)}
+.foot{margin-top:24px;color:#94a3b8;font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+<main class="card">
+  <div class="code">404</div>
+  <h1 class="title">页面走丢了……</h1>
+  <p class="desc">你访问的地址不存在，可能是链接过期或输错了。回到首页继续逛逛，或者去看看冷知识大全。</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="./index.html">返回首页</a>
+    <a class="btn btn-secondary" href="./facts.html">冷知识大全</a>
+  </div>
+  <p class="foot">维护：dfclub</p>
+</main>
+</body>
+</html>

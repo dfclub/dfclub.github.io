@@ -95,6 +95,18 @@ body{
 .filter-btn.chip.active{background:rgba(56,189,248,.18);border-color:var(--blue);color:var(--blue)}
 .filter-btn[hidden]{display:none}
 
+/* 关键词搜索框 */
+.fact-search{position:relative;display:flex;align-items:center;flex:1;max-width:420px}
+.search-icon{position:absolute;left:14px;width:18px;height:18px;color:var(--dim);pointer-events:none}
+.search-input{width:100%;padding:10px 40px 10px 42px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:.9rem;outline:none;transition:var(--transition)}
+.search-input::placeholder{color:rgba(255,255,255,.35)}
+.search-input:focus{border-color:var(--blue);background:rgba(255,255,255,.09)}
+.search-clear{position:absolute;right:10px;width:26px;height:26px;border:none;border-radius:8px;background:transparent;color:var(--dim);font-size:1.1rem;cursor:pointer;transition:var(--transition)}
+.search-clear:hover{color:#fff}
+#fact-random{flex:none}
+.fcard.flash{border-color:var(--mc);background:rgba(0,230,118,.12);animation:flash-pop 1.6s ease}
+@keyframes flash-pop{0%{box-shadow:0 0 0 0 rgba(0,230,118,.45)}100%{box-shadow:0 0 0 14px rgba(0,230,118,0)}}
+
 /* ---------- 词条列表 ---------- */
 .fact-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .fcard{
@@ -149,6 +161,17 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
 
   <!-- 组别筛选：全部 / 三角洲 / MC -->
   <nav class="filters" aria-label="冷知识筛选">
+    <div class="filter-row search-row">
+      <div class="fact-search" role="search">
+        <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <circle cx="8.5" cy="8.5" r="5.5"></circle>
+          <line x1="12.9" y1="12.9" x2="17.6" y2="17.6"></line>
+        </svg>
+        <input id="fact-search" class="search-input" type="text" placeholder="搜索冷知识文案" aria-label="按文案搜索" autocomplete="off" spellcheck="false">
+        <button type="button" class="search-clear" id="fact-search-clear" aria-label="清空搜索" hidden>&times;</button>
+      </div>
+      <button type="button" class="filter-btn" id="fact-random">随机一条</button>
+    </div>
     <div class="filter-row" id="group-row">
       <button type="button" class="filter-btn active" data-group="all">全部</button>
       <button type="button" class="filter-btn" data-group="delta">三角洲</button>
@@ -700,10 +723,14 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
   var pagesBox = pager.querySelector('.pager-pages');
   var prevBtn = pager.querySelector('.pager-arrow.prev');
   var nextBtn = pager.querySelector('.pager-arrow.next');
+  var searchEl = document.getElementById('fact-search');
+  var clearBtn = document.getElementById('fact-search-clear');
+  var randomBtn = document.getElementById('fact-random');
   var groupBtns = document.querySelectorAll('#group-row .filter-btn');
   var catBtns = document.querySelectorAll('#cat-row .filter-btn');
   var curGroup = 'all';
   var curCat = 'all';
+  var keyword = '';
 
   // 每页 20 条；筛选后回到第 1 页并重算页数
   var PAGE_SIZE = 20;
@@ -716,6 +743,7 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
     card.className = 'fcard';
     card.setAttribute('data-group', f.g);
     card.setAttribute('data-cat', f.cat);
+    card.setAttribute('data-idx', String(idx));
     var num = document.createElement('span');
     num.className = 'fcard-index';
     num.textContent = String(idx + 1).padStart(2, '0');
@@ -777,7 +805,7 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
     if (filtered.length === 0){
       var empty = document.createElement('article');
       empty.className = 'fcard no-result';
-      empty.textContent = '这个标签下暂时没有冷知识。';
+      empty.textContent = '没有匹配的冷知识，换个关键词或标签试试。';
       list.appendChild(empty);
     }
     renderPager();
@@ -786,11 +814,15 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
     pager.style.display = filtered.length ? '' : 'none';
   }
 
+  function norm(s){ return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+
   function applyFilter(){
+    var q = norm(keyword);
     filtered = [];
     FACTS.forEach(function(f, idx){
       if (curGroup !== 'all' && f.g !== curGroup) return;
       if (curCat !== 'all' && f.cat !== curCat) return;
+      if (q && norm(f.t).indexOf(q) === -1) return;
       filtered.push({ f: f, idx: idx });
     });
     totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -808,6 +840,25 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
     currentPage = p;
     renderPage();
     scrollToList();
+  }
+
+  var lastRandomIdx = -1;
+  function randomFact(){
+    if (!filtered.length) return;
+    var r = Math.floor(Math.random() * filtered.length);
+    // 多条时尽量不重复上一条
+    if (filtered.length > 1 && filtered[r].idx === lastRandomIdx){
+      r = (r + 1) % filtered.length;
+    }
+    var item = filtered[r];
+    lastRandomIdx = item.idx;
+    currentPage = Math.floor(r / PAGE_SIZE) + 1;
+    renderPage();
+    var card = list.querySelector('[data-idx="' + item.idx + '"]');
+    if (card){
+      card.classList.add('flash');
+      card.scrollIntoView({ behavior:'smooth', block:'center' });
+    }
   }
 
   // 子分类随组别联动：先选三角洲 / MC，才显示对应的子选项
@@ -844,6 +895,26 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
       applyFilter();
     });
   });
+
+  if (searchEl){
+    searchEl.addEventListener('input', function(){
+      keyword = searchEl.value.trim();
+      if (clearBtn) clearBtn.hidden = !keyword;
+      applyFilter();
+    });
+  }
+  if (clearBtn){
+    clearBtn.addEventListener('click', function(){
+      searchEl.value = '';
+      keyword = '';
+      clearBtn.hidden = true;
+      applyFilter();
+      searchEl.focus();
+    });
+  }
+  if (randomBtn){
+    randomBtn.addEventListener('click', randomFact);
+  }
 
   prevBtn && prevBtn.addEventListener('click', function(){ goTo(currentPage - 1); });
   nextBtn && nextBtn.addEventListener('click', function(){ goTo(currentPage + 1); });
