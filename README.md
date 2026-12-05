@@ -1,21 +1,21 @@
 # 我们的官网 · 站点入口（dfclub.github.io 根站）
 
-站内所有线上地址的**统一入口页**，托管在 GitHub Pages，占用用户站根地址 <https://dfclub.github.io/>。
+站内所有线上地址的**统一入口页**，托管在 GitHub Pages，占用用户站根地址 <https://dfclub.us.ci/>。
 页面本身是纯静态 HTML（单文件、无外部依赖），内容由本地脚本从一份网址清单生成。
 
 ## 在线地址
 
 | 用途 | 地址 |
 | --- | --- |
-| **根地址（本仓库）** | <https://dfclub.github.io/> |
-| 三角洲站（子路径） | <https://dfclub.github.io/delta/> |
-| 我的世界站（子路径） | <https://dfclub.github.io/mc/> |
+| **根地址（本仓库）** | <https://dfclub.us.ci/> |
+| 三角洲站（子路径） | <https://dfclub.us.ci/delta/> |
+| 我的世界站（子路径） | <https://dfclub.us.ci/mc/> |
 
 ## 仓库信息
 
 - 仓库：`dfclub/dfclub.github.io`（Public，默认分支 `main`）
 - 发布方式：Settings → Pages → Deploy from a branch → `main` → 目录 `/(root)`
-- 仓库名必须是 `dfclub.github.io`，这是 GitHub Pages 用户站的命名规则，只有这个名字才会占用 `https://dfclub.github.io/` 根地址
+- 仓库名必须是 `dfclub.github.io`（GitHub Pages 用户站命名规则）；根目录 `CNAME` 文件写 `dfclub.us.ci`，对外使用自定义域 `https://dfclub.us.ci/`，旧地址 301 跳转
 - `.nojekyll` 存在，关闭 Jekyll 处理
 
 ## 目录结构
