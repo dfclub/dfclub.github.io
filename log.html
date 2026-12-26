@@ -175,13 +175,21 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
     <h1>更新日志</h1>
     <p class="lede">本站每一次改动都记在这里，时间精确到分钟。自动化部署和在 GitHub 网页上手动提交的改动，都会按提交记录收进来。</p>
     <ul class="stats">
-      <li><b>72</b><span>条记录</span></li>
+      <li><b>73</b><span>条记录</span></li>
       <li><b>2026-11-08 → 2026-12-26</b><span>时间跨度</span></li>
-      <li><b>2026-12-26 13:08</b><span>最近更新</span></li>
+      <li><b>2026-12-26 19:04</b><span>最近更新</span></li>
     </ul>
   </header>
 
   <main class="log" aria-label="更改记录">
+      <article class="entry">
+        <time datetime="2026-12-26T19:04">2026-12-26 19:04</time>
+        <div>
+          <h2>加 Service Worker 离线缓存：重复打开先读本地缓存</h2>
+          <p>新增 sw.js，预缓存首页、冷知识大全、日志页；首页/大全/404/日志模板都注册了 serviceWorker（https 下生效）。首次访问后页面进本地缓存，之后打开先出本地那份、后台静默更新，断网时也能看已有页面。</p>
+          <span class="hash">提交 f14e603</span>
+        </div>
+      </article>
       <article class="entry">
         <time datetime="2026-12-26T13:08">2026-12-26 13:08</time>
         <div>
@@ -781,9 +789,17 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
 
   <footer>
     <span>维护：dfclub</span>
-    <span>本页由提交记录自动生成 · 2026-12-26 13:08</span>
+    <span>本页由提交记录自动生成 · 2026-12-26 19:04</span>
     <a href="./index.html">返回入口页</a>
   </footer>
 </div>
+<script>
+/* 站点离线缓存：首次访问后，重复打开先读本地缓存，后台再更新 */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
