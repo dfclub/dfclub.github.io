@@ -191,5 +191,13 @@ footer a:hover{color:#fff;border-color:rgba(255,255,255,.4)}
     <a href="./index.html">返回入口页</a>
   </footer>
 </div>
+<script>
+/* 站点离线缓存：首次访问后，重复打开先读本地缓存，后台再更新 */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>

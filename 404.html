@@ -117,5 +117,13 @@ body{
   </div>
   <p class="foot">维护：dfclub</p>
 </main>
+<script>
+/* 站点离线缓存：首次访问后，重复打开先读本地缓存，后台再更新 */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
